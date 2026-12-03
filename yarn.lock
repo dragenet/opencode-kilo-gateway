@@ -556,7 +556,7 @@ __metadata:
   dependencies:
     "@changesets/cli": "npm:^3.0.0"
     "@opencode-ai/plugin": "npm:1.19.5"
-    "@opencode/plugin": "npm:2.3.0"
+    "@opencode/plugin": "npm:2.4.3"
     "@types/node": "npm:^26.0.0"
     typescript: "npm:^7.0.0"
     vite: "npm:^8.3.7"
@@ -1002,27 +1002,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opencode/ai@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/ai@npm:2.3.0"
+"@opencode/ai@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/ai@npm:2.4.3"
   dependencies:
     "@aws-sdk/credential-providers": "npm:3.1057.0"
-    "@opencode/schema": "npm:2.3.0"
+    "@opencode/schema": "npm:2.4.3"
     "@smithy/eventstream-codec": "npm:4.2.14"
     "@smithy/util-utf8": "npm:4.2.2"
     aws4fetch: "npm:1.0.20"
     effect: "npm:4.1.0"
     google-auth-library: "npm:10.5.0"
-  checksum: 10c0/4ad742e98e9bd573add4fdc1dac28f348e49ea6d1bd369293ca940c58fe658d15dd1a85a0685723dba7df0dfca3163a481e821ae2071d2fc3b4496f7013dec5b
+  checksum: 10c0/d227120a712f7263a00d874f7a7e9b1a1d741d6cd47d706e0caa02188806bf297fc08c88f7f9fce7e6722c9ba49f7933cc7157b77b0b03e927c40f4b4de853ad
   languageName: node
   linkType: hard
 
-"@opencode/client@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/client@npm:2.3.0"
+"@opencode/client@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/client@npm:2.4.3"
   dependencies:
-    "@opencode/protocol": "npm:2.3.0"
-    "@opencode/schema": "npm:2.3.0"
+    "@opencode/protocol": "npm:2.4.3"
+    "@opencode/schema": "npm:2.4.3"
   peerDependencies:
     effect: 4.1.0
     solid-js: ">=1.9.0"
@@ -1031,25 +1031,25 @@ __metadata:
       optional: true
     solid-js:
       optional: true
-  checksum: 10c0/11572314c02aa64562ec3debe7a5ea4dd870b4036559641f8d112546d396e8c8fe08764b9f762715b58530c7041be2ccbe0df00f2f5cd8eca61e2a5ec3fb5ef6
+  checksum: 10c0/0d3b3dcea8eca0db4cde891efe8901ca992d1873fb638785cc5f552422d9f2d42ab5654d7678221bf027199430635a6f1c31c2715ad7842e2497133503b9ec46
   languageName: node
   linkType: hard
 
-"@opencode/plugin@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/plugin@npm:2.3.0"
+"@opencode/plugin@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/plugin@npm:2.4.3"
   dependencies:
     "@ai-sdk/provider": "npm:3.0.8"
-    "@opencode/ai": "npm:2.3.0"
-    "@opencode/client": "npm:2.3.0"
-    "@opencode/protocol": "npm:2.3.0"
-    "@opencode/schema": "npm:2.3.0"
-    "@opencode/util": "npm:2.3.0"
+    "@opencode/ai": "npm:2.4.3"
+    "@opencode/client": "npm:2.4.3"
+    "@opencode/protocol": "npm:2.4.3"
+    "@opencode/schema": "npm:2.4.3"
+    "@opencode/util": "npm:2.4.3"
     effect: "npm:4.1.0"
   peerDependencies:
-    "@opencode/theme": 2.3.0
-    "@opentui/core": ">=0.8.4"
-    "@opentui/solid": ">=0.8.4"
+    "@opencode/theme": 2.4.3
+    "@opentui/core": ">=0.8.0"
+    "@opentui/solid": ">=0.8.0"
     electron: "*"
     solid-js: ">=1.9.0"
     vite: ">=6"
@@ -1069,33 +1069,33 @@ __metadata:
       optional: true
     vite-plugin-solid:
       optional: true
-  checksum: 10c0/2674a40486864736da4b99ce895dfffb5e32d9e30b101c683d97d6cfb8383d6b7060164a5c98b263858f74f7b895c43da3f6994aceca1cccdbcdd9b945635891
+  checksum: 10c0/73b2c344fe3a45db65e7a6db9b73aaf1d46edfdca5105b461c29a37e77482157aac202160436b1a61c7c159ce6639f86bdc04cb57237f3e99c633dfe416bce3e
   languageName: node
   linkType: hard
 
-"@opencode/protocol@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/protocol@npm:2.3.0"
+"@opencode/protocol@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/protocol@npm:2.4.3"
   dependencies:
-    "@opencode/schema": "npm:2.3.0"
+    "@opencode/schema": "npm:2.4.3"
     effect: "npm:4.1.0"
-  checksum: 10c0/b149cb174631865995880faa6791127be293dcbd715cad3679d4f9f5398fb65f6ead78d0a26135da5d928dd5a2baed32a9c4a91fed78f49ff8f9b7d1b5cc609b
+  checksum: 10c0/ab8558a64d51f316587c101ec4ee2507c0c911b6bbcf9361b043f0594f103fc0ca7bffa767dfa9e8852fc5b651376c702405eeb225b8b2bd32ca0ff98e3503de
   languageName: node
   linkType: hard
 
-"@opencode/schema@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/schema@npm:2.3.0"
+"@opencode/schema@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/schema@npm:2.4.3"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     effect: "npm:4.1.0"
-  checksum: 10c0/8506abee20ae0df2b3871c831b5def0cf2b02cf4d58c7b38911f9a9399a7fdaf1e985ce963de38d10a9cb429bf1a6cef0de0165f87aa828c83b4495ec689ebbb
+  checksum: 10c0/3624a42e851513ebccf462a9b224723befc5193a13193fe0459be6ecc0884755c54aa93c0458cef69b887226409c7ee999497fcca86d4ecf0810b48164cedee1
   languageName: node
   linkType: hard
 
-"@opencode/util@npm:2.3.0":
-  version: 2.3.0
-  resolution: "@opencode/util@npm:2.3.0"
+"@opencode/util@npm:2.4.3":
+  version: 2.4.3
+  resolution: "@opencode/util@npm:2.4.3"
   dependencies:
     "@effect/opentelemetry": "npm:4.1.0"
     "@effect/platform-node": "npm:4.1.0"
@@ -1119,7 +1119,7 @@ __metadata:
     npm-package-arg: "npm:13.0.2"
     open: "npm:11.0.4"
     pacote: "npm:21.5.1"
-  checksum: 10c0/046659cc11e9e0913331e3bc0e82785e61eaa6e39087496ecdf25dfbe6a2d828ce9d589622bb6d148dda00a644fc7eca00a3af598f3c3f3fe32b9405208a3ced
+  checksum: 10c0/1aedd1b6b23d12bc3eee4bc219ab02f487ba41c78e03bf79fad0a981d33755d3cf4e20e53a7e7e0364f6d1b7624dc50863ee3ba08212eac0ffb22483ef0230b1
   languageName: node
   linkType: hard
 
