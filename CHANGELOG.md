@@ -1,5 +1,11 @@
 # @dragenetlabs/opencode-kilo-gateway
 
+## 0.3.0
+
+### Minor Changes
+
+- c78df8e: Expose Kilo `opencode.variants` as OpenCode model variants so reasoning effort (low…max, none/thinking) can be selected per model
+
 ## 0.2.2
 
 ### Patch Changes
