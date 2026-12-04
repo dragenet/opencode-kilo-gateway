@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { KiloRawModel } from "../../src/models"
-import { registerProvider, toV2Model } from "../../src/v2/provider"
+import { registerProvider, toV2Model, toV2Variants } from "../../src/v2/provider"
 import type { KiloAuth, KiloState } from "../../src/v2/state"
 
 const rawModel: KiloRawModel = {
@@ -138,6 +138,172 @@ describe("toV2Model", () => {
     expect(model.name).toBe("z-ai/glm-5.1")
     expect(model.capabilities.input).toEqual(["text"])
     expect(model.capabilities.output).toEqual(["text"])
+  })
+})
+
+const effortVariants = (level: string) => ({
+  reasoning: { enabled: true, effort: level },
+  verbosity: level,
+})
+
+const withVariants = (variants: unknown): KiloRawModel => ({ ...rawModel, opencode: { variants } })
+
+const variantIds = (raw: KiloRawModel) => toV2Variants(raw).map((variant) => variant.id as string)
+
+describe("toV2Variants", () => {
+  const sonnet = withVariants({
+    low: effortVariants("low"),
+    medium: effortVariants("medium"),
+    high: effortVariants("high"),
+    xhigh: effortVariants("xhigh"),
+    max: effortVariants("max"),
+  })
+
+  it("maps effort levels in order with their body", () => {
+    expect(variantIds(sonnet)).toEqual(["low", "medium", "high", "xhigh", "max"])
+    const high = toV2Variants(sonnet).find((variant) => variant.id === "high")
+    expect(high?.body).toEqual({ reasoning: { enabled: true, effort: "high" }, verbosity: "high" })
+  })
+
+  it('maps the toggle-off name "instant" to "none"', () => {
+    const toggle = withVariants({
+      instant: { reasoning: { enabled: false, effort: "none" } },
+      thinking: { reasoning: { enabled: true, effort: "high" } },
+    })
+    expect(variantIds(toggle)).toEqual(["none", "thinking"])
+    expect(toV2Variants(toggle)[0].body).toEqual({ reasoning: { enabled: false, effort: "none" } })
+  })
+
+  it("lets an explicit none win over instant in either property order", () => {
+    const instantFirst = withVariants({ instant: { from: "instant" }, none: { from: "none" } })
+    expect(variantIds(instantFirst)).toEqual(["none"])
+    expect(toV2Variants(instantFirst)[0].body).toEqual({ from: "none" })
+    const noneFirst = withVariants({ none: { from: "none" }, instant: { from: "instant" } })
+    expect(variantIds(noneFirst)).toEqual(["none"])
+    expect(toV2Variants(noneFirst)[0].body).toEqual({ from: "none" })
+  })
+
+  it("still maps instant when the explicit none entry is unusable", () => {
+    const badNone = withVariants({ none: null, instant: { from: "instant" } })
+    expect(variantIds(badNone)).toEqual(["none"])
+    expect(toV2Variants(badNone)[0].body).toEqual({ from: "instant" })
+  })
+
+  it("skips names that are empty, blank or contain #", () => {
+    const names = withVariants({
+      "#x": { a: 1 },
+      "a#b": { a: 1 },
+      "  ": { a: 1 },
+      "": { a: 1 },
+      " padded ": { a: 1 },
+      High: { a: 1 },
+    })
+    expect(variantIds(names)).toEqual([" padded ", "High"])
+  })
+
+  it("maps a model with only thinking", () => {
+    expect(variantIds(withVariants({ thinking: { reasoning: { enabled: true, effort: "high" } } }))).toEqual(["thinking"])
+  })
+
+  it("returns an empty list when the field is missing or not a map", () => {
+    expect(toV2Variants(rawModel)).toEqual([])
+    expect(toV2Variants({ ...rawModel, opencode: {} })).toEqual([])
+    for (const malformedOpencode of [null, "x", 5, []]) {
+      expect(toV2Variants({ ...rawModel, opencode: malformedOpencode })).toEqual([])
+    }
+    for (const malformed of [null, "x", [], 5, true]) {
+      expect(toV2Variants(withVariants(malformed))).toEqual([])
+    }
+  })
+
+  it("skips malformed entries and keeps the good ones", () => {
+    const mixed = withVariants({
+      broken: null,
+      text: "high",
+      list: [1, 2],
+      number: 3,
+      high: effortVariants("high"),
+    })
+    expect(variantIds(mixed)).toEqual(["high"])
+  })
+
+  it("skips only the bad entry beside a good entry", () => {
+    expect(variantIds(withVariants({ low: effortVariants("low"), high: null }))).toEqual(["low"])
+    expect(variantIds(withVariants({ low: "oops", high: effortVariants("high") }))).toEqual(["high"])
+  })
+
+  it("copies the body instead of sharing it with the raw model", () => {
+    const originalFragment = effortVariants("high")
+    const raw = withVariants({ high: originalFragment })
+    const result = toV2Variants(raw)
+    ;(result[0].body as Record<string, unknown>).verbosity = "mutated"
+    expect(originalFragment.verbosity).toBe("high")
+  })
+
+  it("never throws on a hostile model", () => {
+    expect(() => toV2Variants(null as unknown as KiloRawModel)).not.toThrow()
+    expect(toV2Variants(null as unknown as KiloRawModel)).toEqual([])
+  })
+})
+
+describe("toV2Model variants", () => {
+  it("exposes variants on the model", () => {
+    const model = toV2Model(withVariants({ high: effortVariants("high") }))
+    expect(model.variants.map((variant) => variant.id as string)).toEqual(["high"])
+  })
+
+  it("still yields a valid model when opencode.variants is malformed", () => {
+    for (const malformed of [null, "x", [], 5, { high: "oops" }]) {
+      const model = toV2Model(withVariants(malformed))
+      expect(model.variants).toEqual([])
+      expect(model).toMatchObject({ id: "z-ai/glm-5.1", providerID: "kilo", enabled: true, status: "active" })
+    }
+  })
+
+  it("maps a list of mixed good and bad models entirely", () => {
+    const models: KiloRawModel[] = [
+      rawModel,
+      { ...rawModel, id: "bad/string", opencode: { variants: "x" } },
+      { ...rawModel, id: "good/effort", opencode: { variants: { low: effortVariants("low"), high: effortVariants("high") } } },
+      { ...rawModel, id: "bad/null-entry", opencode: { variants: { high: null } } },
+      { ...rawModel, id: "bad/opencode", opencode: 5 },
+    ]
+    const mapped = models.map(toV2Model)
+    expect(mapped.map((model) => model.id)).toEqual([
+      "z-ai/glm-5.1",
+      "bad/string",
+      "good/effort",
+      "bad/null-entry",
+      "bad/opencode",
+    ])
+    expect(mapped.map((model) => model.variants.length)).toEqual([0, 0, 2, 0, 0])
+  })
+
+  describe("with a model whose opencode field throws on access", () => {
+    const goodModel = (id: string): KiloRawModel => ({ ...withVariants({ high: effortVariants("high") }), id })
+    const throwingModel = (): KiloRawModel =>
+      Object.defineProperty({ ...rawModel, id: "bad/throwing" }, "opencode", {
+        enumerable: true,
+        get() {
+          throw new Error("unreadable")
+        },
+      })
+
+    it("gives only that model empty variants", () => {
+      const mapped = [goodModel("good/first"), throwingModel(), goodModel("good/last")].map(toV2Model)
+      expect(mapped.map((model) => model.id)).toEqual(["good/first", "bad/throwing", "good/last"])
+      expect(mapped.map((model) => model.variants.length)).toEqual([1, 0, 1])
+    })
+
+    it("still registers the whole catalog through registerProvider", async () => {
+      const models = [goodModel("good/first"), throwingModel(), goodModel("good/last")]
+      const { transforms } = await setup({ orgOptions: [], models })
+      const { sets } = runTransform(transforms[0])
+      expect(sets).toHaveLength(1)
+      expect(sets[0].providerID).toBe("kilo")
+      expect(sets[0].models.map((model) => model.id)).toEqual(["good/first", "bad/throwing", "good/last"])
+      expect(sets[0].models.map((model) => model.variants.length)).toEqual([1, 0, 1])
+    })
   })
 })
 
