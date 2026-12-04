@@ -26,6 +26,49 @@ function modalities(values: string[] | undefined): string[] {
   return mapped.length > 0 ? [...new Set(mapped)] : ["text"]
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+// Model.Ref.parse rejects "#", and blank names cannot be selected.
+function isUsableVariantName(name: string): boolean {
+  return name.trim() !== "" && !name.includes("#")
+}
+
+function convertVariants(raw: KiloRawModel): V2Model["variants"] {
+  const rawOpencode = raw.opencode
+  const rawVariants = isPlainObject(rawOpencode) ? rawOpencode.variants : undefined
+  if (!isPlainObject(rawVariants)) return []
+
+  const usableEntries = Object.entries(rawVariants).filter(
+    (entry): entry is [string, Record<string, unknown>] => isUsableVariantName(entry[0]) && isPlainObject(entry[1]),
+  )
+  // OpenCode core treats "none" as the reasoning-off effort level; Kilo calls it "instant".
+  // An explicit "none" from the gateway always wins over the renamed "instant".
+  const hasExplicitNone = usableEntries.some(([name]) => name === "none")
+
+  const variants: { id: string; body: Record<string, unknown> }[] = []
+  for (const [name, fragment] of usableEntries) {
+    if (name === "instant" && hasExplicitNone) continue
+    variants.push({ id: name === "instant" ? "none" : name, body: { ...fragment } })
+  }
+  return variants as unknown as V2Model["variants"]
+}
+
+/**
+ * Maps `raw.opencode.variants` (variant name -> request body fragment) into v2 variants.
+ * Malformed entries are skipped; if the conversion fails altogether, the model gets no variants.
+ */
+export function toV2Variants(raw: KiloRawModel): V2Model["variants"] {
+  try {
+    return convertVariants(raw)
+  } catch {
+    // Deliberate silencing (design principles #10/#11): this is untrusted gateway JSON, and one
+    // model's unreadable variants must not prevent the whole catalog from registering.
+    return []
+  }
+}
+
 /** Maps a raw Kilo model into a v2 `Model.Info`; all branded-type casts live here. */
 export function toV2Model(raw: KiloRawModel): V2Model {
   const price = (value: Parameters<typeof parseApiPrice>[0]) => Math.max(0, parseApiPrice(value))
@@ -40,7 +83,7 @@ export function toV2Model(raw: KiloRawModel): V2Model {
       input: modalities(raw.architecture?.input_modalities),
       output: modalities(raw.architecture?.output_modalities),
     },
-    variants: [],
+    variants: toV2Variants(raw),
     time: { released: 0 },
     cost: [
       {

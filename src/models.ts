@@ -25,6 +25,8 @@ export interface KiloRawModel {
   architecture: KiloModelArchitecture
   top_provider?: { max_completion_tokens?: number | null }
   supported_parameters?: string[]
+  /** Kilo-specific extras; expected shape `{ variants: { [name]: request body fragment } }`. Untrusted: parse defensively. */
+  opencode?: unknown
 }
 
 export interface OpencodeModelCost {
